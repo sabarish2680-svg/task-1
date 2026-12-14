@@ -3,33 +3,30 @@
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 
-#define LED_GPIO GPIO_NUM_18
-#define BUTTON_GPIO GPIO_NUM_4
+#define LED GPIO_NUM_18
+#define BUTTON GPIO_NUM_4
 
 void app_main(void)
 {
-    gpio_reset_pin(LED_GPIO);
-    gpio_set_direction(LED_GPIO, GPIO_MODE_OUTPUT);
-
-    gpio_reset_pin(BUTTON_GPIO);
-    gpio_set_direction(BUTTON_GPIO, GPIO_MODE_INPUT);
-    gpio_set_pull_mode(BUTTON_GPIO, GPIO_PULLUP_ONLY);
+    gpio_set_direction(LED, GPIO_MODE_OUTPUT);
+    gpio_set_direction(BUTTON, GPIO_MODE_INPUT);
+    gpio_set_pull_mode(BUTTON, GPIO_PULLUP_ONLY);
 
     while (1)
     {
-        int button_state = gpio_get_level(BUTTON_GPIO);
+        int state = gpio_get_level(BUTTON);
 
-        if (button_state == 0)
+        gpio_set_level(LED, !state);
+
+        if (state == 0)
         {
-            gpio_set_level(LED_GPIO, 1);
             printf("Button Pressed - LED ON\n");
         }
         else
         {
-            gpio_set_level(LED_GPIO, 0);
             printf("Button Released - LED OFF\n");
         }
 
-        vTaskDelay(pdMS_TO_TICKS(200));
+        vTaskDelay(200 / portTICK_PERIOD_MS);
     }
 }
